@@ -28,7 +28,7 @@ export async function run({ db, push, manual, now = new Date(), log = console.lo
     ? { title: 'Tomorrow', body: lines.join('\n'), tag: tomorrow }
     : { title: 'Family Calendar', body: 'Notifications work. Nothing planned for tomorrow.', tag: 'test' });
 
-  const vapidDetails = { subject: 'https://athul3x4.github.io/family-calendar-/', ...keys };
+  const vapidDetails = { subject: 'https://athul3x4.github.io/family-calendar/', ...keys };
   let sent = 0, gone = 0, failed = 0;
   for (const d of (await db.collection('calendarDevices').get()).docs) {
     const { endpoint, p256dh, auth } = d.data();
