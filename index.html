@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Calendar</title>
+<meta name="description" content="Our family calendar">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffcb2e" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#4a3900" media="(prefers-color-scheme: dark)">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calendar">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<link href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="gate"><img src="icons/icon-192.png" alt="" width="96" height="96"><h1>Family Calendar</h1><p id="gate-text">Loading…</p><div id="gate-actions"></div></div>
+<div id="app" hidden>
+<header><div class="wrap"><h1>Family Calendar</h1><button id="me" type="button"></button></div></header>
+
+<div class="wrap">
+<main>
+<section aria-label="Month">
+<div class="nav"><h2 id="month" aria-live="polite"></h2><button id="now">Today</button><button id="prev" class="arrow" aria-label="Previous month">‹</button><button id="next" class="arrow" aria-label="Next month">›</button></div>
+<div id="filters" role="group" aria-label="Show or hide"></div>
+<div class="week" id="week" aria-hidden="true"></div>
+<div id="grid"></div>
+</section>
+
+<aside>
+<section><h2 id="dayname"></h2><div id="daylist"></div></section>
+<section><h2>Coming up</h2><div id="soon"></div></section>
+</aside>
+</main>
+</div>
+<button id="add">+ Add</button>
+
+<dialog id="dlg" aria-labelledby="dtitle">
+<h2 id="dtitle"></h2>
+<form id="form" novalidate>
+<label class="f">What is it?<input id="title" maxlength="120" autocomplete="off"></label>
+<fieldset id="cats"><legend>Type</legend></fieldset>
+<div class="two"><label class="f">Date<input id="date" type="date"></label><label class="f">Time (optional)<input id="time" type="time"></label></div>
+<label class="f">Note (optional)<textarea id="memo" rows="2" maxlength="500"></textarea></label>
+<a id="share" target="_blank" rel="noopener" hidden>Share on WhatsApp</a>
+<p id="err" role="alert" hidden></p>
+<div class="acts"><button type="button" id="del">Delete</button><button type="button" id="cancel">Cancel</button><button id="save">Save</button></div>
+</form>
+</dialog>
+<div id="toast" role="status" hidden><span></span><button id="undo">Undo</button></div>
+</div>
+<dialog id="account" aria-labelledby="acc-title"><h2 id="acc-title"></h2><p id="acc-text"></p><p id="bell-text" role="status"></p><button id="bell" type="button"></button><div class="acts"><button id="signout" type="button">Sign out</button><button id="acc-close" type="button">Close</button></div></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>
