@@ -24,10 +24,6 @@ service cloud.firestore {
         && d.at is number;
     }
 
-    // The calendar is for the two parents only.
-    function isParent() {
-      return isMember() && get(memberPath()).data.name in ['Acha', 'Amma'];
-    }
     function validEvent(d) {
       return d.keys().hasOnly(['title', 'date', 'time', 'memo', 'cat', 'by'])
         && d.keys().hasAll(['title', 'date', 'time', 'memo', 'cat', 'by'])
@@ -36,7 +32,7 @@ service cloud.firestore {
         && d.time is string && d.time.size() <= 8
         && d.memo is string && d.memo.size() <= 500
         && d.cat in ['personal', 'family', 'doctor', 'kids', 'other']
-        && d.by in ['Acha', 'Amma'];
+        && d.by in ['Acha', 'Amma', 'Ardra', 'Milan'];
     }
 
     // One document per person, ID = their Gmail address, field "name".
@@ -55,23 +51,23 @@ service cloud.firestore {
     }
 
     match /calendar/{id} {
-      allow read, delete: if isParent();
-      allow create: if isParent() && validEvent(request.resource.data);
-      allow update: if isParent() && validEvent(request.resource.data)
+      allow read, delete: if isMember();
+      allow create: if isMember() && validEvent(request.resource.data);
+      allow update: if isMember() && validEvent(request.resource.data)
         && request.resource.data.by == resource.data.by;
     }
 
     // Notifications. The evening job uses a service account, which these rules do not limit.
     // Its private key is in "calendarPrivate", which no rule opens, so no app can read it.
     match /calendarSettings/push {
-      allow get: if isParent();
+      allow get: if isMember();
     }
     match /calendarDevices/{id} {
-      allow delete: if isParent();
-      allow create, update: if isParent()
+      allow delete: if isMember();
+      allow create, update: if isMember()
         && request.resource.data.keys().hasOnly(['name', 'endpoint', 'p256dh', 'auth'])
         && request.resource.data.keys().hasAll(['name', 'endpoint', 'p256dh', 'auth'])
-        && request.resource.data.name in ['Acha', 'Amma']
+        && request.resource.data.name in ['Acha', 'Amma', 'Ardra', 'Milan']
         && request.resource.data.endpoint is string
         && request.resource.data.endpoint.matches('https://.*') && request.resource.data.endpoint.size() <= 1000
         && request.resource.data.p256dh is string && request.resource.data.p256dh.size() <= 200

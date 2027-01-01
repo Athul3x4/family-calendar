@@ -1,6 +1,6 @@
 # Family Calendar
 
-A simple shared calendar for Acha and Amma. It installs on the phone like an app and opens offline.
+A simple shared calendar for Acha, Amma, Ardra and Milan. It installs on the phone like an app and opens offline.
 It uses the same Firebase project and the same `members` list as the shopping list app.
 
 The **Shopping** tab shows the same lists as the shopping app: a change in one appears in the other.
@@ -9,7 +9,7 @@ The **Shopping** tab shows the same lists as the shopping app: a change in one a
 
 1. **Firebase console → Firestore Database → Rules:** replace everything with the contents of `firestore.rules`, then **Publish**.
    The file also holds the shopping list's rules, so that app keeps working.
-2. **Firestore Database → Data → `members`:** check that the two Gmail addresses are there, with `name` set to `Acha` and `Amma`.
+2. **Firestore Database → Data → `members`:** check that the four Gmail addresses are there, with `name` set to `Acha`, `Amma`, `Ardra` and `Milan`.
    Document IDs are the addresses in lower case, dots exactly as in the Google account.
 3. **GitHub → this repository → Settings → Pages:** Deploy from a branch → `main` → `/ (root)` → Save.
 

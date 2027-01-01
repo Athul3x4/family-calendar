@@ -2,8 +2,8 @@ import { firebaseConfig } from './config.js';
 import { cloudStore } from './store.js';
 import { createShop } from './shop.js';
 
-// Only these two names from the family's "members" list may open the calendar (firestore.rules enforces it).
-const PARENTS=['Acha','Amma'];
+// The names in the family's "members" list that may open the app (firestore.rules enforces it).
+const FAMILY=['Acha','Amma','Ardra','Milan'];
 const $=i=>document.getElementById(i);
 const CATS={personal:'Personal',family:'Family',doctor:'Doctor',kids:'Kids',other:'Other'};
 const MON=['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -138,7 +138,7 @@ function onUser(u){
   const other=[['Use another account',()=>store.signOut()]],again=[['Try again',()=>location.reload()],['Sign out',()=>store.signOut(),true]];
   if(u.state==='out')return gate('Sign in with your Gmail account.',[['Sign in with Google',signIn]]);
   if(u.state==='offline')return gate('You need the internet the first time you sign in.',again);
-  if(u.state==='denied'||!PARENTS.includes(u.name))return gate(u.email+' cannot open this calendar. Sign in with the Gmail address that was added for you.',other);
+  if(u.state==='denied'||!FAMILY.includes(u.name))return gate(u.email+' cannot open this calendar. Sign in with the Gmail address that was added for you.',other);
   me=u;$('gate').hidden=true;$('app').hidden=false;$('me').textContent='Hello, '+u.name;
   stop=store.watch(list=>{
     events=list.map(x=>({id:x.id,title:String(x.title||''),date:String(x.date||''),time:String(x.time||''),memo:String(x.memo||''),cat:cat(x.cat),by:String(x.by||'')}))
