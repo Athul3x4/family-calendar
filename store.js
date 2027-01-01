@@ -47,6 +47,20 @@ export async function cloudStore(config) {
       s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), fail),
     put: ({ id, ...data }) => fb.setDoc(ref(id), data),
     remove: id => fb.deleteDoc(ref(id)),
+    // Shopping list: the same documents as in the family-shopping app.
+    watchItems: (cb, fail) => fb.onSnapshot(fb.collection(db, 'items'),
+      s => cb(s.docs.map(d => ({ id: d.id, ...d.data() }))), fail),
+    putItems(list) {
+      const b = fb.writeBatch(db);
+      for (const { id, ...data } of list) b.set(fb.doc(db, 'items', id), data);
+      return b.commit();
+    },
+    patchItem: (id, change) => fb.updateDoc(fb.doc(db, 'items', id), change),
+    removeItems(ids) {
+      const b = fb.writeBatch(db);
+      ids.forEach(id => b.delete(fb.doc(db, 'items', id)));
+      return b.commit();
+    },
     async pushKey() {
       const snap = await fb.getDoc(fb.doc(db, 'calendarSettings', 'push'));
       return snap.exists() ? snap.data().publicKey : null;

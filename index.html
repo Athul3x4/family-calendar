@@ -20,9 +20,10 @@
 <body>
 <div id="gate"><img src="icons/icon-192.png" alt="" width="96" height="96"><h1>Family Calendar</h1><p id="gate-text">Loading…</p><div id="gate-actions"></div></div>
 <div id="app" hidden>
-<header><div class="wrap"><h1>Family Calendar</h1><button id="me" type="button"></button></div></header>
+<header><div class="wrap"><h1>Family Calendar</h1><button id="me" type="button"></button></div>
+<nav class="wrap" aria-label="Sections"><button type="button" data-tab="cal">Calendar</button><button type="button" data-tab="shop">Shopping <span id="shop-count"></span></button></nav></header>
 
-<div class="wrap">
+<div class="wrap" id="tab-cal">
 <main>
 <section aria-label="Month">
 <div class="nav"><h2 id="month" aria-live="polite"></h2><button id="now">Today</button><button id="prev" class="arrow" aria-label="Previous month">‹</button><button id="next" class="arrow" aria-label="Next month">›</button></div>
@@ -38,6 +39,18 @@
 </main>
 </div>
 <button id="add">+ Add</button>
+
+<section class="wrap" id="tab-shop" aria-label="Shopping list" hidden>
+<div id="lists" role="group" aria-label="Lists"></div>
+<p id="shop-note" role="alert" hidden>The shopping list could not be opened. Close the app and open it again.</p>
+<form id="item-form"><input id="item" maxlength="120" autocomplete="off" enterkeyhint="done"><button>Add</button></form>
+<ul id="tobuy"></ul>
+<p id="shop-empty" class="none" hidden></p>
+<div id="bought" hidden><div class="sub"><h2>Bought</h2><button id="clear" type="button">Clear bought</button></div><ul id="bought-list"></ul></div>
+</section>
+<dialog id="item-dlg" aria-labelledby="item-title"><h2 id="item-title">Edit item</h2>
+<form id="item-edit" novalidate><label class="f">Item<input id="item-text" maxlength="120" autocomplete="off"></label>
+<div class="acts"><button type="button" id="item-del">Delete</button><button type="button" id="item-cancel">Cancel</button><button id="item-save">Save</button></div></form></dialog>
 
 <dialog id="dlg" aria-labelledby="dtitle">
 <h2 id="dtitle"></h2>

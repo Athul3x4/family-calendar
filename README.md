@@ -3,6 +3,8 @@
 A simple shared calendar for Acha and Amma. It installs on the phone like an app and opens offline.
 It uses the same Firebase project and the same `members` list as the shopping list app.
 
+The **Shopping** tab shows the same lists as the shopping app: a change in one appears in the other.
+
 ## Set up (once)
 
 1. **Firebase console → Firestore Database → Rules:** replace everything with the contents of `firestore.rules`, then **Publish**.

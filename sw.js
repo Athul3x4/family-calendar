@@ -1,6 +1,6 @@
 // Network first, so updates arrive at once; saved copy when offline or slow.
-const CACHE = 'familycal-v1';
-const FILES = ['./', 'index.html', 'style.css', 'app.js', 'store.js', 'config.js', 'vendor/firebase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-180.png'];
+const CACHE = 'familycal-v2';
+const FILES = ['./', 'index.html', 'style.css', 'app.js', 'shop.js', 'store.js', 'config.js', 'vendor/firebase.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-180.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(ks => Promise.all(ks.filter(k => k.startsWith('familycal-') && k !== CACHE).map(k => caches.delete(k))))

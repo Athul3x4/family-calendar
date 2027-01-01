@@ -1,5 +1,6 @@
 import { firebaseConfig } from './config.js';
 import { cloudStore } from './store.js';
+import { createShop } from './shop.js';
 
 // Only these two names from the family's "members" list may open the calendar (firestore.rules enforces it).
 const PARENTS=['Acha','Amma'];
@@ -15,7 +16,7 @@ const nice=s=>{const d=parse(s);return DAY[d.getDay()]+', '+d.getDate()+' '+MON[
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const cat=c=>Object.hasOwn(CATS,c)?c:'other';
 
-let events=[],store=null,me=null,stop=null,ready=false,editing=null,removed=null,toastTimer;
+let undoing=null,shop=null,events=[],store=null,me=null,stop=null,ready=false,editing=null,removed=null,toastTimer;
 let view={y:new Date().getFullYear(),m:new Date().getMonth(),sel:today(),off:[]};
 
 const shown=()=>events.filter(e=>!view.off.includes(e.cat));
@@ -74,7 +75,7 @@ function open(e,draft){
 }
 const fail=t=>{$('err').textContent=t;$('err').hidden=false;$('save').disabled=false};
 function toast(text,undo){
-  $('toast').firstElementChild.textContent=text;$('undo').hidden=!undo;$('toast').hidden=false;
+  undoing=undo;$('toast').firstElementChild.textContent=text;$('undo').hidden=!undo;$('toast').hidden=false;
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true},8000);
 }
 // Changes show at once and sync when online, so they are never waited for.
@@ -88,11 +89,11 @@ $('form').onsubmit=ev=>{
   run(store.put({...v,id:editing?editing.id:store.newId(),by:editing?editing.by:me.name}));
   $('dlg').close();pick(v.date);
 };
-$('del').onclick=()=>{removed=editing;run(store.remove(removed.id));$('dlg').close();toast('Event deleted',true)};
+$('del').onclick=()=>{removed=editing;run(store.remove(removed.id));$('dlg').close();const gone=removed;toast('Event deleted',()=>run(store.put(gone)))};
 // The link is made at the moment of tapping, from what the form shows. You choose the chat in WhatsApp.
 $('share').onclick=()=>{const v=values();
   $('share').href='https://wa.me/?text='+encodeURIComponent([v.title.trim(),(v.date?nice(v.date):'')+(v.time?', '+v.time:''),v.memo.trim()].filter(Boolean).join('\n'))};
-$('undo').onclick=()=>{$('toast').hidden=true;run(store.put(removed))};
+$('undo').onclick=()=>{$('toast').hidden=true;undoing?.()};
 $('cancel').onclick=()=>$('dlg').close();
 $('dlg').onclose=()=>{editing=null};
 $('add').onclick=()=>open();
@@ -107,6 +108,15 @@ for(const c in CATS){
   const l=el('label','pick '+c),i=el('input');i.type='radio';i.name='cat';i.value=c;i.id='cat-'+c;
   l.append(i,el('span','',CATS[c]));$('cats').append(l);
 }
+
+function showTab(t){
+  for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===t;b.toggleAttribute('data-on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');$('tab-'+b.dataset.tab).hidden=!on}
+  $('add').hidden=t!=='cal';scrollTo(0,0);
+  try{localStorage.setItem('familycal-tab',t)}catch{}
+}
+document.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab)});
+let firstTab='cal';try{if(localStorage.getItem('familycal-tab')==='shop')firstTab='shop'}catch{}
+showTab(firstTab);
 
 function gate(text,actions=[]){
   $('app').hidden=true;$('gate').hidden=false;$('gate-text').textContent=text;
@@ -123,7 +133,7 @@ async function signIn(){
   }
 }
 function onUser(u){
-  stop?.();stop=null;me=null;events=[];ready=false;
+  stop?.();stop=null;shop?.stop();me=null;events=[];ready=false;
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   const other=[['Use another account',()=>store.signOut()]],again=[['Try again',()=>location.reload()],['Sign out',()=>store.signOut(),true]];
   if(u.state==='out')return gate('Sign in with your Gmail account.',[['Sign in with Google',signIn]]);
@@ -135,6 +145,7 @@ function onUser(u){
       .filter(e=>/^\d{4}-\d\d-\d\d$/.test(e.date)).sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
     ready=true;draw();
   },()=>{stop=null;gate('The calendar could not be opened. Check that the Firebase rules are updated (see README).',again)});
+  shop??=createShop({$,el,run,toast,store,who:()=>me?.name});shop.start();
   draw();refreshDevice().catch(()=>{});
 }
 $('me').onclick=()=>{$('acc-title').textContent=me.name;$('acc-text').textContent='Signed in as '+me.email;$('account').showModal();showBell()};
