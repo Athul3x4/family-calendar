@@ -1,5 +1,7 @@
 // The Food tab: one lunch a day. To change a day, edit its line below.
-// [date, dish, minutes as the recipe page states them (0 = not stated), idea for our own twist, recipe page, extra link]
+// Our own recipe for each dish is in recipes.js, under the same name.
+// [date, dish, minutes stated on the other page (0 = none), our twist, a similar recipe on another site, extra link]
+import { RECIPES } from './recipes.js';
 const R='https://www.rewe.de/rezepte/',M='https://mydinner.co.uk/',H='https://www.masalaherb.com/';
 const PLAN=[
 ['2027-01-07','One-pot lasagne',25,'A little curry powder in the tomato sauce.',R+'one-pot-lasagne/'],
@@ -15,7 +17,7 @@ const PLAN=[
 ['2027-01-17','One-pot Hühnerfrikassee',50,'Serve with basmati rice.',R+'one-pot-huehnerfrikassee/'],
 ['2027-01-18','Käsespätzle with fried onions',0,'Ready-made Spätzle from the chilled shelf save time.',M+'kaesespaetzle/'],
 ['2027-01-19','Chicken curry with couscous',35,'Stir in yoghurt for a milder children\'s portion.',R+'haehnchen-curry-couscous/'],
-['2027-01-20','Potato and spinach curry',40,'Good with rice or flatbread.',R+'kartoffel-spinat-curry/'],
+['2027-01-20','Coconut chickpea curry',25,'Mild and creamy. Good with rice or flatbread.','https://www.recipetineats.com/brazilian-chickpea-curry/'],
 ['2027-01-21','Schupfnudeln in creamy mushroom sauce',20,'Plenty of black pepper on top.',R+'schupfnudeln-champignonrahmsosse/'],
 ['2027-01-22','Prawn Alfredo',30,'Add peas or broccoli to the pan.','https://laurenscravings.com/one-pan-prawn-alfredo/'],
 ['2027-01-23','Currywurst',0,'Use chicken sausages and mix the sauce with your own curry powder.',M+'currywurst-sauce/'],
@@ -27,7 +29,7 @@ const PLAN=[
 ['2027-01-29','Fish curry',35,'Serve with rice.',R+'fischcurry/'],
 ['2027-01-30','Chicken Döner bowl with vegetables',45,'Set out the bowls so that everyone fills their own.',R+'haehnchen-doener-bowl-airfryer-gemuese/'],
 ['2027-01-31','Turkey paprika goulash',0,'Serve with Spätzle. Leftovers freeze well.',M+'turkey-paprika-goulash/'],
-['2027-02-01','One-pot tortelloni with pesto cream and spinach',25,'Roasted cashews on top.',R+'one-pot-tortelloni-sahne-babyspinat/'],
+['2027-02-01','Broccoli pasta',25,'Roasted cashews on top.',R+'brokkoli-pasta/'],
 ['2027-02-02','Quick Asian pasta',25,'Use up the vegetables left in the fridge.',R+'schnelle-asia-pasta/'],
 ['2027-02-03','Pumpkin and savoy cabbage curry',45,'Good with basmati rice.',R+'kuerbis-wirsing-curry/'],
 ['2027-02-04','Savoy cabbage and mince pan',25,'Season with cumin and coriander, like a keema.',R+'wirsing-hack-pfanne/'],
@@ -37,7 +39,7 @@ const PLAN=[
 ];
 const VOTES={yes:'\u{1F44D}',no:'\u{1F44E}'},SAY={yes:'Yes',no:'No'};
 export function createFood({$,el,today,nice,run,store,who}){
-  let votes=[],open=false,stop=null;
+  let votes=[],open=false,stop=null,from=null;
   // A vote counts only for the dish it was given to, so a swapped day starts again at zero.
   function poll(date,dish){
     const mine=who(),box=el('div','poll'),on=votes.filter(v=>v.date===date&&v.dish===dish),own=on.find(v=>v.name===mine)?.vote;
@@ -54,12 +56,12 @@ export function createFood({$,el,today,nice,run,store,who}){
   function draw(){
   const t=today(),focus=document.activeElement?.dataset?.k,link=(cls,url)=>{const a=el('a',cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
   const row=([date,dish,min,twist,url,extra])=>{
-    const li=el('li',date===t?'now':''),a=link('meal',url),b=el('b','',Number(date.slice(8))),s=el('span');
+    const li=el('li',date===t?'now':''),a=el('a','meal'),b=el('b','',Number(date.slice(8))),s=el('span');
     b.append(el('small','',nice(date).slice(0,3)));
     s.append(el('strong','',dish),el('span','',twist),
-      el('em','',['Recipe'+(url.startsWith(R)?' (in German)':''),min&&min+' min'].filter(Boolean).join(' · ')+' ›'));
+      el('em','','Recipe · about '+RECIPES[dish][0]+' min ›'));
+    a.href='#recipe-'+date;a.onclick=()=>{from=scrollY};
     a.append(b,s);a.setAttribute('aria-label',nice(date)+': '+dish+'. Open recipe');li.append(a);
-    if(extra){const x=link('extra',extra[1]);x.textContent=extra[0]+' ›';li.append(x)}
     if(open)li.append(poll(date,dish));
     return li;
   };
@@ -67,12 +69,28 @@ export function createFood({$,el,today,nice,run,store,who}){
     for(const d of days){const name=nice(d[0]).split(' ').pop();if(name!==m){m=name;out.push(el('h2','',m))}
       if(out.at(-1).tagName!=='UL')out.push(el('ul'));out.at(-1).append(row(d))}
     return out};
+  // One recipe, at #recipe-<date>, so that the phone's own Back button returns to the plan.
+  const day=PLAN.find(d=>location.hash==='#recipe-'+d[0]);
+  $('food-list').hidden=!!day;$('recipe').hidden=!day;
+  if(day){
+    const [date,dish,,twist,url,extra]=day,[min,ing,steps]=RECIPES[dish];
+    const back=el('button','back','‹ All lunches');back.type='button';back.dataset.k='back';
+    back.onclick=()=>{if(from!=null)history.back();else{history.replaceState(null,'',location.pathname);draw()}};
+    const needs=[];for(const i of ing){if(i[0]==='#'){needs.push(el('h4','',i.slice(2)));continue}if(needs.at(-1)?.tagName!=='UL')needs.push(el('ul'));needs.at(-1).append(el('li','',i))}
+    const how=el('ol');how.append(...steps.map(x=>el('li','',x)));
+    const more=el('p','more-links');more.append('Other versions: ');
+    [[new URL(url).hostname.replace('www.','')+(url.startsWith(R)?' (in German)':''),url],...(extra?[extra]:[])].forEach(([n,u],i)=>{if(i)more.append(' · ');const x=link('',u);x.textContent=n;more.append(x)});
+    $('recipe').replaceChildren(back,el('h2','',dish),el('p','facts',nice(date)+' · about '+min+' min · serves 4'),...(open?[poll(date,dish)]:[]),
+      el('h3','','You need'),...needs,el('h3','','How to make it'),how,el('p','twist','Tip: '+twist),more);
+  }
   const ahead=PLAN.filter(d=>d[0]>=t),past=PLAN.filter(d=>d[0]<t);
   $('meals').replaceChildren(...(ahead.length?list(ahead):[el('p','none','The lunch plan has ended.')]));
   $('meals-past').hidden=!past.length;$('meals-past-list').replaceChildren(...list(past));
   if(focus)document.querySelector('[data-k="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
   }
   return{draw,
+    // After the address changes: a recipe starts at the top, the plan where you left it.
+    moved(){draw();if($('recipe').hidden){scrollTo(0,from??0);from=null}else scrollTo(0,0)},
     start(){stop=store.watchVotes(all=>{votes=all;open=true;$('vote-note').hidden=true;draw()},()=>{open=false;$('vote-note').hidden=false;draw()});draw()},
     stop(){stop?.();stop=null;votes=[];open=false}};
 }

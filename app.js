@@ -116,9 +116,12 @@ function showTab(t){
   $('add').hidden=t!=='cal';scrollTo(0,0);
   try{localStorage.setItem('familycal-tab',t)}catch{}
 }
-document.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab)});
+document.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>{if(location.hash)history.replaceState(null,'',location.pathname);showTab(b.dataset.tab)}});
 let firstTab='cal';try{const t=localStorage.getItem('familycal-tab');if(['shop','food'].includes(t))firstTab=t}catch{}
+const onRecipe=()=>location.hash.startsWith('#recipe-');
+if(onRecipe())firstTab='food';
 showTab(firstTab);
+addEventListener('hashchange',()=>{if(onRecipe()&&$('tab-food').hidden)showTab('food');food?.moved()});
 
 function gate(text,actions=[]){
   $('app').hidden=true;$('gate').hidden=false;$('gate-text').textContent=text;

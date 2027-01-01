@@ -49,10 +49,13 @@
 <div id="bought" hidden><div class="sub"><h2>Bought</h2><button id="clear" type="button">Clear bought</button></div><ul id="bought-list"></ul></div>
 </section>
 <section class="wrap" id="tab-food" aria-label="Lunch plan" hidden>
+<article id="recipe" hidden></article>
+<div id="food-list">
 <p>Lunch ideas, one for each day. Tap a dish to open its recipe, and vote with the thumbs.</p>
 <p id="vote-note" role="status" hidden>Voting is not switched on yet: the new Firebase rules are missing (see README).</p>
 <div id="meals"></div>
 <details id="meals-past" hidden><summary>Earlier days</summary><div id="meals-past-list"></div></details>
+</div>
 </section>
 <dialog id="item-dlg" aria-labelledby="item-title"><h2 id="item-title">Edit item</h2>
 <form id="item-edit" novalidate><label class="f">Item<input id="item-text" maxlength="120" autocomplete="off"></label>
