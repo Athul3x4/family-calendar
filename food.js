@@ -2,7 +2,7 @@
 // [date, dish, minutes as the recipe page states them (0 = not stated), idea for our own twist, recipe page, extra link]
 const R='https://www.rewe.de/rezepte/',M='https://mydinner.co.uk/',H='https://www.masalaherb.com/';
 const PLAN=[
-['2027-01-07','Creamed spinach Spätzle with fried egg',35,'Fry a little cumin and garlic in the pan first.',R+'schnelle-rahmspinat-spaetzle-pfanne-spiegelei/'],
+['2027-01-07','One-pot lasagne',25,'A little curry powder in the tomato sauce.',R+'one-pot-lasagne/'],
 ['2027-01-08','Prawn fried rice',20,'Cook the rice the evening before and keep it in the fridge.','https://simplehomeedit.com/recipe/prawn-shrimp-fried-rice/'],
 ['2027-01-09','Quick butter chicken with naan',30,'Short of time? Ready-made naan works too.','https://www.theendlessmeal.com/easy-butter-chicken/',['Naan without yeast','https://www.wellplated.com/homemade-naan/']],
 ['2027-01-10','Chicken Döner at home',0,'Add garam masala to the chicken spices.',M+'doner-kebab/'],
@@ -35,8 +35,24 @@ const PLAN=[
 ['2027-02-06','Kartoffelpuffer (potato pancakes)',0,'Green chilli and coriander in the mix, mango chutney instead of apple sauce.',M+'kartoffelpuffer/'],
 ['2027-02-07','Chicken Geschnetzeltes with hunter sauce',0,'Serve with Spätzle or rice.',H+'chicken-geschnetzeltes-hunter/'],
 ];
-export function drawFood({$,el,today,nice}){
-  const t=today(),link=(cls,url)=>{const a=el('a',cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
+const VOTES={yes:'\u{1F44D}',no:'\u{1F44E}'},SAY={yes:'Yes',no:'No'};
+export function createFood({$,el,today,nice,run,store,who}){
+  let votes=[],open=false,stop=null;
+  // A vote counts only for the dish it was given to, so a swapped day starts again at zero.
+  function poll(date,dish){
+    const mine=who(),box=el('div','poll'),on=votes.filter(v=>v.date===date&&v.dish===dish),own=on.find(v=>v.name===mine)?.vote;
+    for(const k in VOTES){
+      const names=on.filter(v=>v.vote===k).map(v=>v.name).sort(),b=el('button');
+      b.type='button';b.dataset.k='v'+k+date;b.setAttribute('aria-pressed',own===k);
+      b.append(el('i','',VOTES[k]),el('span','',names.join(', ')||SAY[k]));
+      b.setAttribute('aria-label',SAY[k]+' to '+dish+(names.length?': '+names.join(', '):', no votes'));
+      b.onclick=()=>run(own===k?store.removeVote(date,mine):store.vote({date,name:mine,dish,vote:k}));
+      box.append(b);
+    }
+    return box;
+  }
+  function draw(){
+  const t=today(),focus=document.activeElement?.dataset?.k,link=(cls,url)=>{const a=el('a',cls);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a};
   const row=([date,dish,min,twist,url,extra])=>{
     const li=el('li',date===t?'now':''),a=link('meal',url),b=el('b','',Number(date.slice(8))),s=el('span');
     b.append(el('small','',nice(date).slice(0,3)));
@@ -44,6 +60,7 @@ export function drawFood({$,el,today,nice}){
       el('em','',['Recipe'+(url.startsWith(R)?' (in German)':''),min&&min+' min'].filter(Boolean).join(' · ')+' ›'));
     a.append(b,s);a.setAttribute('aria-label',nice(date)+': '+dish+'. Open recipe');li.append(a);
     if(extra){const x=link('extra',extra[1]);x.textContent=extra[0]+' ›';li.append(x)}
+    if(open)li.append(poll(date,dish));
     return li;
   };
   const list=days=>{const out=[];let m='';
@@ -53,4 +70,9 @@ export function drawFood({$,el,today,nice}){
   const ahead=PLAN.filter(d=>d[0]>=t),past=PLAN.filter(d=>d[0]<t);
   $('meals').replaceChildren(...(ahead.length?list(ahead):[el('p','none','The lunch plan has ended.')]));
   $('meals-past').hidden=!past.length;$('meals-past-list').replaceChildren(...list(past));
+  if(focus)document.querySelector('[data-k="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
+  }
+  return{draw,
+    start(){stop=store.watchVotes(all=>{votes=all;open=true;$('vote-note').hidden=true;draw()},()=>{open=false;$('vote-note').hidden=false;draw()});draw()},
+    stop(){stop?.();stop=null;votes=[];open=false}};
 }

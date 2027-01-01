@@ -57,6 +57,24 @@ service cloud.firestore {
         && request.resource.data.by == resource.data.by;
     }
 
+    // Lunch votes: everyone sees them, each person can only change their own.
+    function myName() {
+      return get(memberPath()).data.name;
+    }
+    match /votes/{id} {
+      allow read: if isMember();
+      allow delete: if isMember() && resource.data.name == myName();
+      allow create, update: if isMember()
+        && request.resource.data.keys().hasOnly(['date', 'name', 'dish', 'vote'])
+        && request.resource.data.keys().hasAll(['date', 'name', 'dish', 'vote'])
+        && request.resource.data.name == myName()
+        && request.resource.data.date is string
+        && request.resource.data.date.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+        && id == request.resource.data.date + '_' + request.resource.data.name
+        && request.resource.data.dish is string && request.resource.data.dish.size() <= 120
+        && request.resource.data.vote in ['yes', 'no'];
+    }
+
     // Notifications. The evening job uses a service account, which these rules do not limit.
     // Its private key is in "calendarPrivate", which no rule opens, so no app can read it.
     match /calendarSettings/push {

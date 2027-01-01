@@ -1,7 +1,7 @@
 import { firebaseConfig } from './config.js';
 import { cloudStore } from './store.js';
 import { createShop } from './shop.js';
-import { drawFood } from './food.js';
+import { createFood } from './food.js';
 
 // The names in the family's "members" list that may open the app (firestore.rules enforces it).
 const FAMILY=['Acha','Amma','Ardra','Milan'];
@@ -17,7 +17,7 @@ const nice=s=>{const d=parse(s);return DAY[d.getDay()]+', '+d.getDate()+' '+MON[
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const cat=c=>Object.hasOwn(CATS,c)?c:'other';
 
-let undoing=null,shop=null,events=[],store=null,me=null,stop=null,ready=false,editing=null,removed=null,toastTimer;
+let undoing=null,shop=null,food=null,events=[],store=null,me=null,stop=null,ready=false,editing=null,removed=null,toastTimer;
 let view={y:new Date().getFullYear(),m:new Date().getMonth(),sel:today(),off:[]};
 
 const shown=()=>events.filter(e=>!view.off.includes(e.cat));
@@ -99,7 +99,7 @@ $('cancel').onclick=()=>$('dlg').close();
 $('dlg').onclose=()=>{editing=null};
 $('add').onclick=()=>open();
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('now').onclick=()=>pick(today());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();drawFood({$,el,today,nice})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();food?.draw()}});
 
 SHORT.forEach(s=>$('week').append(el('span','',s)));
 for(const c in CATS){
@@ -112,7 +112,7 @@ for(const c in CATS){
 
 function showTab(t){
   for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===t;b.toggleAttribute('data-on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');$('tab-'+b.dataset.tab).hidden=!on}
-  if(t==='food')drawFood({$,el,today,nice});
+  if(t==='food')food?.draw();
   $('add').hidden=t!=='cal';scrollTo(0,0);
   try{localStorage.setItem('familycal-tab',t)}catch{}
 }
@@ -135,7 +135,7 @@ async function signIn(){
   }
 }
 function onUser(u){
-  stop?.();stop=null;shop?.stop();me=null;events=[];ready=false;
+  stop?.();stop=null;shop?.stop();food?.stop();me=null;events=[];ready=false;
   document.querySelectorAll('dialog[open]').forEach(d=>d.close());
   const other=[['Use another account',()=>store.signOut()]],again=[['Try again',()=>location.reload()],['Sign out',()=>store.signOut(),true]];
   if(u.state==='out')return gate('Sign in with your Gmail account.',[['Sign in with Google',signIn]]);
@@ -148,6 +148,7 @@ function onUser(u){
     ready=true;draw();
   },()=>{stop=null;gate('The calendar could not be opened. Check that the Firebase rules are updated (see README).',again)});
   shop??=createShop({$,el,run,toast,store,who:()=>me?.name});shop.start();
+  food??=createFood({$,el,today,nice,run,store,who:()=>me?.name});food.start();
   draw();refreshDevice().catch(()=>{});
 }
 $('me').onclick=()=>{$('acc-title').textContent=me.name;$('acc-text').textContent='Signed in as '+me.email;$('account').showModal();showBell()};

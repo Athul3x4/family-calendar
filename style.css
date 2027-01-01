@@ -120,3 +120,7 @@ header nav [data-on]{border-color:var(--ink);font-weight:800}
 .meal em{font-style:normal;font-weight:600;font-size:14px}
 .extra{display:flex;align-items:center;min-height:44px;margin:-6px 0 6px 66px;color:inherit;font-weight:600;font-size:14px}
 summary{min-height:44px;padding-block:10px;font-weight:600;cursor:pointer;margin-top:16px}
+.poll{display:flex;flex-wrap:wrap;gap:8px;margin:0 6px 12px 66px}
+.poll button{display:flex;align-items:center;gap:7px;padding:4px 14px;border-radius:22px;border:2px solid var(--line);font-size:14px;font-weight:600;text-align:start}
+.poll i{font-style:normal;font-size:18px}.poll [aria-pressed=true]{border-color:var(--accent);background:var(--accent);color:var(--on-accent)}
+#vote-note{color:var(--bad);margin-top:8px!important}

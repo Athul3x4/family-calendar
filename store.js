@@ -61,6 +61,9 @@ export async function cloudStore(config) {
       ids.forEach(id => b.delete(fb.doc(db, 'items', id)));
       return b.commit();
     },
+    watchVotes: (cb, fail) => fb.onSnapshot(fb.collection(db, 'votes'), s => cb(s.docs.map(d => d.data())), fail),
+    vote: v => fb.setDoc(fb.doc(db, 'votes', v.date + '_' + v.name), v),
+    removeVote: (date, name) => fb.deleteDoc(fb.doc(db, 'votes', date + '_' + name)),
     async pushKey() {
       const snap = await fb.getDoc(fb.doc(db, 'calendarSettings', 'push'));
       return snap.exists() ? snap.data().publicKey : null;
