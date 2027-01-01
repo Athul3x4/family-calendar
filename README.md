@@ -4,7 +4,7 @@ A simple shared calendar for Acha, Amma, Ardra and Milan. It installs on the pho
 It uses the same Firebase project and the same `members` list as the shopping list app.
 
 The **Shopping** tab shows the same lists as the shopping app: a change in one appears in the other.
-The **Food** tab shows one lunch a day with its recipe. The plan is the list in `food.js`, the recipes are in `recipes.js` under the same dish name.
+The **Food** tab shows one lunch a day with its recipe. The plan is the list in `food.js`, the recipes are in `recipes.js` under the same dish name, and the shopping list of each dish is in `groceries.js`.
 
 ## Set up (once)
 

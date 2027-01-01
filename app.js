@@ -151,7 +151,7 @@ function onUser(u){
     ready=true;draw();
   },()=>{stop=null;gate('The calendar could not be opened. Check that the Firebase rules are updated (see README).',again)});
   shop??=createShop({$,el,run,toast,store,who:()=>me?.name});shop.start();
-  food??=createFood({$,el,today,nice,run,store,who:()=>me?.name});food.start();
+  food??=createFood({$,el,today,nice,run,store,who:()=>me?.name,addToShopping:x=>shop.add(x)});food.start();
   draw();refreshDevice().catch(()=>{});
 }
 $('me').onclick=()=>{$('acc-title').textContent=me.name;$('acc-text').textContent='Signed in as '+me.email;$('account').showModal();showBell()};

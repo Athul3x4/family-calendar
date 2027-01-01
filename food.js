@@ -2,6 +2,7 @@
 // Our own recipe for each dish is in recipes.js, under the same name.
 // [date, dish, minutes stated on the other page (0 = none), our twist, a similar recipe on another site, extra link]
 import { RECIPES } from './recipes.js';
+import { groceries } from './groceries.js';
 const R='https://www.rewe.de/rezepte/',M='https://mydinner.co.uk/',H='https://www.masalaherb.com/';
 const PLAN=[
 ['2027-01-07','One-pot lasagne',25,'A little curry powder in the tomato sauce.',R+'one-pot-lasagne/'],
@@ -38,8 +39,9 @@ const PLAN=[
 ['2027-02-07','Chicken Geschnetzeltes with hunter sauce',0,'Serve with Spätzle or rice.',H+'chicken-geschnetzeltes-hunter/'],
 ];
 const VOTES={yes:'\u{1F44D}',no:'\u{1F44E}'},SAY={yes:'Yes',no:'No'};
-export function createFood({$,el,today,nice,run,store,who}){
+export function createFood({$,el,today,nice,run,store,who,addToShopping}){
   let votes=[],open=false,stop=null,from=null;
+  const skip=new Set(); // things unticked because they are already at home
   // A vote counts only for the dish it was given to, so a swapped day starts again at zero.
   function poll(date,dish){
     const mine=who(),box=el('div','poll'),on=votes.filter(v=>v.date===date&&v.dish===dish),own=on.find(v=>v.name===mine)?.vote;
@@ -51,6 +53,20 @@ export function createFood({$,el,today,nice,run,store,who}){
       b.onclick=()=>run(own===k?store.removeVote(date,mine):store.vote({date,name:mine,dish,vote:k}));
       box.append(b);
     }
+    return box;
+  }
+  function shopping(date,dish){
+    const {buy,home}=groceries(dish),box=el('section','groceries'),go=el('button','go');go.type='button';go.dataset.k='go';
+    const wanted=()=>buy.filter(x=>!skip.has(date+x));
+    const label=()=>{const n=wanted().length;go.disabled=!n;go.textContent=n?'Add '+n+(n===1?' item':' items')+' to shopping list':'Nothing ticked'};
+    const ul=el('ul');
+    buy.forEach((x,i)=>{
+      const l=el('label'),c=el('input');c.type='checkbox';c.checked=!skip.has(date+x);c.dataset.k='g'+i;
+      c.onchange=()=>{c.checked?skip.delete(date+x):skip.add(date+x);label()};
+      l.append(c,el('span','',x));const li=el('li');li.append(l);ul.append(li);
+    });
+    go.onclick=()=>addToShopping(wanted());label();
+    box.append(el('h3','','Shopping list'),el('p','hint','Untick what you already have at home.'),ul,el('p','hint','Check at home: '+home+'.'),go);
     return box;
   }
   function draw(){
@@ -81,7 +97,7 @@ export function createFood({$,el,today,nice,run,store,who}){
     const more=el('p','more-links');more.append('Other versions: ');
     [[new URL(url).hostname.replace('www.','')+(url.startsWith(R)?' (in German)':''),url],...(extra?[extra]:[])].forEach(([n,u],i)=>{if(i)more.append(' · ');const x=link('',u);x.textContent=n;more.append(x)});
     $('recipe').replaceChildren(back,el('h2','',dish),el('p','facts',nice(date)+' · about '+min+' min · serves 4'),...(open?[poll(date,dish)]:[]),
-      el('h3','','You need'),...needs,el('h3','','How to make it'),how,el('p','twist','Tip: '+twist),more);
+      el('h3','','You need'),...needs,el('h3','','How to make it'),how,el('p','twist','Tip: '+twist),more,shopping(date,dish));
   }
   const ahead=PLAN.filter(d=>d[0]>=t),past=PLAN.filter(d=>d[0]<t);
   $('meals').replaceChildren(...(ahead.length?list(ahead):[el('p','none','The lunch plan has ended.')]));

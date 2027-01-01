@@ -57,6 +57,16 @@ export function createShop({$,el,run,toast,store,who}){
   $('item-cancel').onclick=()=>$('item-dlg').close();
 
   return{
+    // Adds several things to the Next day list at once, leaving out what is already on it.
+    add(texts){
+      if(!ready)return toast('The shopping list is still loading. Please try again.');
+      const have=new Set(items.filter(i=>i.list==='next'&&!i.done).map(i=>i.text.toLowerCase())),fresh=texts.filter(t=>!have.has(t.toLowerCase()));
+      if(!fresh.length)return toast('Everything is already on your list');
+      const now=Date.now(),made=fresh.map((text,n)=>({id:store.newId(),text,list:'next',done:false,by:who(),doneBy:'',at:now-n}));
+      run(store.putItems(made));
+      const left=texts.length-fresh.length;
+      toast(made.length+' added to shopping list'+(left?', '+left+' already there':''),()=>run(store.removeItems(made.map(i=>i.id))));
+    },
     start(){
       $('shop-note').hidden=true;
       stop=store.watchItems(all=>{items=all.filter(i=>LISTS[i.list]);ready=true;draw()},

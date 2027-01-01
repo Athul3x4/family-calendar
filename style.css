@@ -130,3 +130,7 @@ summary{min-height:44px;padding-block:10px;font-weight:600;cursor:pointer;margin
 #tab-food #recipe li{border:0}#recipe ul li{padding:7px 0;border-bottom:1px solid var(--line)!important}
 #recipe ol{margin:0;padding-inline-start:26px}#recipe ol li{padding:0 0 12px 6px}#recipe ol li::marker{font-weight:800}
 #recipe .twist{padding:12px 14px;border-radius:12px;background:var(--field)}#tab-food .more-links{margin-top:16px;color:var(--soft);font-size:15px;overflow-wrap:anywhere}.more-links a{color:inherit;display:inline-block;padding-block:8px}
+.groceries{border-top:2px solid var(--line);margin-top:20px}#tab-food .hint{color:var(--soft);font-size:15px;margin:4px 0 8px}
+.groceries label{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer}#recipe .groceries ul li{padding:0}
+.groceries input{flex:none;width:24px;height:24px;margin:0;accent-color:#2b8a3e}
+.go{display:block;width:100%;min-height:54px;margin-top:14px;border-radius:14px;background:var(--accent);color:var(--on-accent);font-weight:600;font-size:17px}.go:disabled{opacity:.55}
