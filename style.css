@@ -110,3 +110,13 @@ header nav [data-on]{border-color:var(--ink);font-weight:800}
 .move{flex:none;padding:0 12px;border-radius:12px;background:var(--field);font-size:14px;font-weight:600}
 .sub{display:flex;justify-content:space-between;align-items:center;margin-top:24px}.sub h2{font-size:19px}#clear{font-weight:600;color:var(--bad)}
 #item-del{color:var(--bad);margin-inline-end:auto;padding-inline:4px}
+#tab-food{max-width:672px;padding-block:14px calc(env(safe-area-inset-bottom) + 40px)}
+#tab-food p{margin:0}#tab-food h2{font-size:21px;margin:20px 0 4px}#tab-food ul{list-style:none;margin:0;padding:0}
+#tab-food li{border-bottom:1px solid var(--line)}
+#tab-food .now{background:var(--field);border-radius:10px;box-shadow:inset 0 0 0 2px var(--accent)}
+.meal{display:flex;gap:14px;padding:12px 6px;color:inherit;text-decoration:none}.meal:hover strong{text-decoration:underline}
+.meal b{flex:none;width:46px;font-size:22px;line-height:1.1;text-align:center}.meal small{display:block;font-size:14px;font-weight:400;color:var(--soft)}
+.meal strong{display:block;font-weight:600;font-size:17px;line-height:1.35}.meal span span{display:block;color:var(--soft);font-size:15px}
+.meal em{font-style:normal;font-weight:600;font-size:14px}
+.extra{display:flex;align-items:center;min-height:44px;margin:-6px 0 6px 66px;color:inherit;font-weight:600;font-size:14px}
+summary{min-height:44px;padding-block:10px;font-weight:600;cursor:pointer;margin-top:16px}

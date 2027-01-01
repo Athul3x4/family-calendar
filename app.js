@@ -1,6 +1,7 @@
 import { firebaseConfig } from './config.js';
 import { cloudStore } from './store.js';
 import { createShop } from './shop.js';
+import { drawFood } from './food.js';
 
 // The names in the family's "members" list that may open the app (firestore.rules enforces it).
 const FAMILY=['Acha','Amma','Ardra','Milan'];
@@ -98,7 +99,7 @@ $('cancel').onclick=()=>$('dlg').close();
 $('dlg').onclose=()=>{editing=null};
 $('add').onclick=()=>open();
 $('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);$('now').onclick=()=>pick(today());
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){draw();drawFood({$,el,today,nice})}});
 
 SHORT.forEach(s=>$('week').append(el('span','',s)));
 for(const c in CATS){
@@ -111,11 +112,12 @@ for(const c in CATS){
 
 function showTab(t){
   for(const b of document.querySelectorAll('[data-tab]')){const on=b.dataset.tab===t;b.toggleAttribute('data-on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');$('tab-'+b.dataset.tab).hidden=!on}
+  if(t==='food')drawFood({$,el,today,nice});
   $('add').hidden=t!=='cal';scrollTo(0,0);
   try{localStorage.setItem('familycal-tab',t)}catch{}
 }
 document.querySelectorAll('[data-tab]').forEach(b=>{b.onclick=()=>showTab(b.dataset.tab)});
-let firstTab='cal';try{if(localStorage.getItem('familycal-tab')==='shop')firstTab='shop'}catch{}
+let firstTab='cal';try{const t=localStorage.getItem('familycal-tab');if(['shop','food'].includes(t))firstTab=t}catch{}
 showTab(firstTab);
 
 function gate(text,actions=[]){
